@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Bem-vindo{% endblock %}
+
+{% block content %}
+<div class="row align-items-center" style="min-height: 85vh;">
+    <div class="col-lg-6 mb-4 mb-lg-0">
+        <h1 class="display-4 fw-bold text-primary mb-4">
+            <i class="fas fa-piggy-bank"></i> Controle Financeiro
+        </h1>
+        <p class="lead text-muted mb-4">
+            Gerencie seus gastos de forma simples e eficiente. Acompanhe suas despesas fixas e variáveis, 
+            visualize relatórios detalhados e mantenha suas finanças sob controle.
+        </p>
+        <div class="d-flex gap-3">
+            <a href="/perfil" class="btn btn-primary btn-lg">
+                <i class="fas fa-arrow-right"></i> Começar Agora
+            </a>
+        </div>
+    </div>
+    <div class="col-lg-6 text-center">
+        <div class="feature-icon-large">
+            <i class="fas fa-chart-pie"></i>
+        </div>
+    </div>
+</div>
+
+<hr class="my-5">
+
+<div class="row g-4">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 text-center p-4">
+            <div class="feature-icon mb-3">
+                <i class="fas fa-list-check"></i>
+            </div>
+            <h5 class="card-title">Gastos Organizados</h5>
+            <p class="card-text text-muted">Separe seus gastos em fixos e variáveis para melhor controle.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 text-center p-4">
+            <div class="feature-icon mb-3">
+                <i class="fas fa-chart-bar"></i>
+            </div>
+            <h5 class="card-title">Relatórios Detalhados</h5>
+            <p class="card-text text-muted">Visualize seus gastos com gráficos e análises completas.</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm h-100 text-center p-4">
+            <div class="feature-icon mb-3">
+                <i class="fas fa-history"></i>
+            </div>
+            <h5 class="card-title">Histórico Completo</h5>
+            <p class="card-text text-muted">Acompanhe seus gastos mês a mês e identifique padrões.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

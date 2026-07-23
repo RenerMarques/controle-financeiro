@@ -1,0 +1,45 @@
+{
+  "estado_civil": "casado",
+  "tipo_divisao": "igual",
+  "pessoas": [
+    {
+      "nome": "Rener",
+      "renda": 3000.0
+    },
+    {
+      "nome": "Mirian Sara",
+      "renda": 3200.0
+    }
+  ],
+  "meses": {
+    "2026-07": {
+      "fixos": [],
+      "variaveis": []
+    },
+    "2026-08": {
+      "fixos": [
+        {
+          "descricao": "Aluguel",
+          "valor": 500.0
+        },
+        {
+          "descricao": "Internet",
+          "valor": 100.0
+        },
+        {
+          "descricao": "Energia Elétrica",
+          "valor": 260.0
+        },
+        {
+          "descricao": "Agua",
+          "valor": 160.0
+        },
+        {
+          "descricao": "Seguro",
+          "valor": 250.0
+        }
+      ],
+      "variaveis": []
+    }
+  }
+}

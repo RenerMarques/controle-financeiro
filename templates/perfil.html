@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}Configurar Perfil{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 85vh;">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-lg">
+            <div class="card-header bg-gradient text-white py-4">
+                <h2 class="mb-0">
+                    <i class="fas fa-user-cog"></i> Configurar Seu Perfil
+                </h2>
+                <p class="mb-0 mt-2 small">Defina como você quer controlar seus gastos</p>
+            </div>
+            <div class="card-body p-5">
+                {% if error %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fas fa-exclamation-circle"></i> {{ error }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endif %}
+
+                <form method="POST" id="perfilForm">
+                    <!-- Estado Civil -->
+                    <div class="mb-5">
+                        <label class="form-label fw-bold mb-3">
+                            <i class="fas fa-ring"></i> Estado Civil
+                        </label>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="estado_civil" 
+                                           id="solteiro" value="solteiro" onchange="atualizarFormulario()" required>
+                                    <label class="form-check-label" for="solteiro">
+                                        <strong><i class="fas fa-user"></i> Solteiro(a)</strong>
+                                        <br>
+                                        <small class="text-muted">Você controla todos os gastos</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="estado_civil" 
+                                           id="casado" value="casado" onchange="atualizarFormulario()" required>
+                                    <label class="form-check-label" for="casado">
+                                        <strong><i class="fas fa-heart"></i> Casado(a)</strong>
+                                        <br>
+                                        <small class="text-muted">Divida os gastos com seu parceiro</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Seção Solteiro -->
+                    <div id="solteiro-section" style="display: none;">
+                        <div class="alert alert-info mb-4">
+                            <i class="fas fa-info-circle"></i> 
+                            Você será responsável por todos os gastos
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="nome_solteiro" class="form-label fw-bold">
+                                <i class="fas fa-user"></i> Seu Nome
+                            </label>
+                            <input type="text" id="nome_solteiro" name="nome_solteiro" class="form-control form-control-lg" 
+                                   placeholder="Digite seu nome completo">
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="renda_solteiro" class="form-label fw-bold">
+                                <i class="fas fa-dollar-sign"></i> Sua Renda Mensal
+                            </label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text">R$</span>
+                                <input type="number" id="renda_solteiro" name="renda_solteiro" class="form-control" 
+                                       step="0.01" placeholder="0.00">
+                            </div>
+                            <small class="text-muted">Esta renda será usada para calcular o saldo</small>
+                        </div>
+                    </div>
+
+                    <!-- Seção Casado -->
+                    <div id="casado-section" style="display: none;">
+                        <div class="alert alert-info mb-4">
+                            <i class="fas fa-info-circle"></i> 
+                            Os gastos serão divididos entre vocês
+                        </div>
+
+                        <!-- Pessoa 1 -->
+                        <div class="card border-light mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0"><i class="fas fa-user-circle"></i> Pessoa 1</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="nome1_casado" class="form-label fw-bold">Nome</label>
+                                    <input type="text" id="nome1_casado" name="nome1_casado" class="form-control form-control-lg" 
+                                           placeholder="Nome completo">
+                                </div>
+                                <div class="mb-0">
+                                    <label for="renda1_casado" class="form-label fw-bold">
+                                        <i class="fas fa-dollar-sign"></i> Renda Mensal
+                                    </label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text">R$</span>
+                                        <input type="number" id="renda1_casado" name="renda1_casado" class="form-control" 
+                                               step="0.01" placeholder="0.00">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pessoa 2 -->
+                        <div class="card border-light mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0"><i class="fas fa-user-circle"></i> Pessoa 2</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="nome2_casado" class="form-label fw-bold">Nome</label>
+                                    <input type="text" id="nome2_casado" name="nome2_casado" class="form-control form-control-lg" 
+                                           placeholder="Nome completo">
+                                </div>
+                                <div class="mb-0">
+                                    <label for="renda2_casado" class="form-label fw-bold">
+                                        <i class="fas fa-dollar-sign"></i> Renda Mensal
+                                    </label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text">R$</span>
+                                        <input type="number" id="renda2_casado" name="renda2_casado" class="form-control" 
+                                               step="0.01" placeholder="0.00">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tipo de Divisão -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold mb-3">
+                                <i class="fas fa-split"></i> Como Dividir os Gastos?
+                            </label>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="divisao" 
+                                               id="igual" value="igual">
+                                        <label class="form-check-label" for="igual">
+                                            <strong><i class="fas fa-equals"></i> Divisão Igual</strong>
+                                            <br>
+                                            <small class="text-muted">Cada um paga 50% dos gastos</small>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="divisao" 
+                                               id="proporcional" value="proporcional">
+                                        <label class="form-check-label" for="proporcional">
+                                            <strong><i class="fas fa-chart-pie"></i> Divisão Proporcional</strong>
+                                            <br>
+                                            <small class="text-muted">De acordo com a renda</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Botão Submit -->
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <i class="fas fa-check-circle"></i> Começar Agora
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-check-label {
+        cursor: pointer;
+        padding: 1rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+        display: block;
+        margin-bottom: 0;
+    }
+
+    .form-check-input:checked ~ .form-check-label {
+        border-color: #1565c0;
+        background: #f0f7ff;
+    }
+
+    .form-check-input {
+        cursor: pointer;
+        margin-top: 0.3rem;
+    }
+</style>
+
+<script>
+    function atualizarFormulario() {
+        const estado = document.querySelector('input[name="estado_civil"]:checked');
+
+        if (!estado) return;
+
+        if (estado.value === 'solteiro') {
+            document.getElementById('solteiro-section').style.display = 'block';
+            document.getElementById('casado-section').style.display = 'none';
+        } else if (estado.value === 'casado') {
+            document.getElementById('solteiro-section').style.display = 'none';
+            document.getElementById('casado-section').style.display = 'block';
+        }
+    }
+</script>
+{% endblock %}

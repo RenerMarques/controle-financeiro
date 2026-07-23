@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Histórico{% endblock %}
+
+{% block content %}
+<div class="mb-5">
+    <h1 class="display-5 fw-bold mb-2">
+        <i class="fas fa-history"></i> Histórico de Meses
+    </h1>
+    <p class="text-muted">Acompanhe seus gastos mês a mês</p>
+</div>
+
+{% if historico %}
+    <div class="row g-4">
+        {% for item in historico %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <i class="fas fa-calendar-alt"></i> {{ item.mes }}
+                        </h5>
+                        <div class="mb-3">
+                            <small class="text-muted">Gastos</small>
+                            <h6 class="text-danger">R$ {{ "%.2f"|format(item.total_gastos) }}</h6>
+                        </div>
+                        <div class="mb-3">
+                            <small class="text-muted">Saldo</small>
+                            <h6 class="{% if item.saldo >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                R$ {{ "%.2f"|format(item.saldo) }}
+                            </h6>
+                        </div>
+                        <div class="progress mb-3">
+                            <div class="progress-bar {% if item.saldo >= 0 %}bg-success{% else %}bg-danger{% endif %}" 
+                                 style="width: {{ (item.total_gastos / 5000 * 100) if item.total_gastos < 5000 else 100 }}%">
+                            </div>
+                        </div>
+                        <a href="/api/mes/{{ item.mes }}" class="btn btn-sm btn-primary w-100">
+                            <i class="fas fa-eye"></i> Ver Detalhes
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+            <p class="text-muted">Nenhum mês cadastrado ainda</p>
+            <a href="/gastos" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Adicionar Gastos
+            </a>
+        </div>
+    </div>
+{% endif %}
+
+<div class="mt-4">
+    <a href="/gastos" class="btn btn-primary btn-lg">
+        <i class="fas fa-arrow-left"></i> Voltar
+    </a>
+</div>
+{% endblock %}

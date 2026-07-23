@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+
+{% block title %}Gerenciar Gastos{% endblock %}
+
+{% block content %}
+<div class="mb-5">
+    <h1 class="display-5 fw-bold mb-2">
+        <i class="fas fa-chart-bar"></i> Gerenciar Gastos
+    </h1>
+    <p class="text-muted">Adicione e controle seus gastos mensais</p>
+</div>
+
+<!-- Seleção de Mês -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h5 class="card-title mb-4">
+            <i class="fas fa-calendar"></i> Selecionar Mês
+        </h5>
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label for="mes" class="form-label fw-bold">Mês</label>
+                <select id="mes" class="form-select">
+                    <option value="">Selecione...</option>
+                    <option value="1">Janeiro</option>
+                    <option value="2">Fevereiro</option>
+                    <option value="3">Março</option>
+                    <option value="4">Abril</option>
+                    <option value="5">Maio</option>
+                    <option value="6">Junho</option>
+                    <option value="7">Julho</option>
+                    <option value="8">Agosto</option>
+                    <option value="9">Setembro</option>
+                    <option value="10">Outubro</option>
+                    <option value="11">Novembro</option>
+                    <option value="12">Dezembro</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label for="ano" class="form-label fw-bold">Ano</label>
+                <select id="ano" class="form-select"></select>
+            </div>
+            <div class="col-md-4">
+                <button type="button" class="btn btn-success w-100" onclick="selecionarMes()">
+                    <i class="fas fa-check"></i> Selecionar
+                </button>
+            </div>
+        </div>
+
+        <div id="mes-info" style="display: none;" class="alert alert-info mt-4 mb-0">
+            <i class="fas fa-info-circle"></i> <span id="mes-texto"></span>
+        </div>
+    </div>
+</div>
+
+<!-- Adicionar Gasto -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-header bg-light border-bottom">
+        <h5 class="mb-0">
+            <i class="fas fa-plus-circle"></i> Novo Gasto
+        </h5>
+    </div>
+    <div class="card-body p-4">
+        <div class="row g-3">
+            <div class="col-md-5">
+                <label for="descricao" class="form-label fw-bold">Descrição</label>
+                <input type="text" id="descricao" class="form-control" placeholder="Ex: Alimentação, Transporte...">
+            </div>
+            <div class="col-md-3">
+                <label for="valor" class="form-label fw-bold">Valor (R$)</label>
+                <input type="number" id="valor" class="form-control" step="0.01" placeholder="0.00">
+            </div>
+            <div class="col-md-2">
+                <label for="tipo" class="form-label fw-bold">Tipo</label>
+                <select id="tipo" class="form-select">
+                    <option value="fixo">Fixo</option>
+                    <option value="variavel">Variável</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="button" class="btn btn-primary w-100" onclick="adicionarGasto()">
+                    <i class="fas fa-plus"></i> Adicionar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Gastos -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-light border-bottom">
+        <h5 class="mb-0">
+            <i class="fas fa-list"></i> Gastos do Mês
+        </h5>
+    </div>
+    <div class="card-body p-4">
+        <div id="gastos-list"></div>
+    </div>
+</div>
+
+<!-- Botão Relatório -->
+<div class="mt-4">
+    <a href="/relatorio" class="btn btn-warning btn-lg">
+        <i class="fas fa-file-invoice"></i> Ver Relatório
+    </a>
+</div>
+
+<script>
+    // Preencher anos
+    const anoSelect = document.getElementById('ano');
+    const anoAtual = new Date().getFullYear();
+    for (let i = anoAtual - 2; i <= anoAtual + 2; i++) {
+        const option = document.createElement('option');
+        option.value = i;
+        option.textContent = i;
+        anoSelect.appendChild(option);
+    }
+    anoSelect.value = anoAtual;
+
+    function selecionarMes() {
+        const mes = document.getElementById('mes').value;
+        const ano = document.getElementById('ano').value;
+
+        if (!mes || !ano) {
+            showMessage('Selecione mês e ano', 'error');
+            return;
+        }
+
+        fetch('/api/selecionar-mes', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({mes, ano})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                const meses_nomes = ["", "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+                                    "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+                document.getElementById('mes-texto').textContent = `${meses_nomes[parseInt(mes)]} de ${ano}`;
+                document.getElementById('mes-info').style.display = 'block';
+                carregarGastos();
+            }
+        });
+    }
+
+    function adicionarGasto() {
+        const descricao = document.getElementById('descricao').value;
+        const valor = document.getElementById('valor').value;
+        const tipo = document.getElementById('tipo').value;
+
+        if (!descricao || !valor) {
+            showMessage('Preencha todos os campos', 'error');
+            return;
+        }
+
+        fetch('/api/adicionar-gasto', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({descricao, valor, tipo})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('descricao').value = '';
+                document.getElementById('valor').value = '';
+                carregarGastos();
+                showMessage('Gasto adicionado com sucesso!');
+            } else {
+                showMessage(data.error || 'Erro ao adicionar gasto', 'error');
+            }
+        });
+    }
+
+    function carregarGastos() {
+        fetch('/api/gastos')
+        .then(r => r.json())
+        .then(data => {
+            const list = document.getElementById('gastos-list');
+            list.innerHTML = '';
+
+            if (!data.fixos.length && !data.variaveis.length) {
+                list.innerHTML = '<p class="text-center text-muted"><i class="fas fa-inbox"></i> Nenhum gasto cadastrado</p>';
+                return;
+            }
+
+            data.fixos.forEach((g, i) => {
+                list.appendChild(criarElementoGasto(g, i, 'fixos'));
+            });
+
+            data.variaveis.forEach((g, i) => {
+                list.appendChild(criarElementoGasto(g, i, 'variaveis'));
+            });
+        });
+    }
+
+    function criarElementoGasto(gasto, indice, tipo) {
+        const div = document.createElement('div');
+        div.className = `card border-0 mb-3 ${tipo === 'fixos' ? 'border-start border-danger' : 'border-start border-info'}`;
+        div.style.borderLeftWidth = '4px';
+        div.innerHTML = `
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="mb-1">
+                            <i class="fas ${tipo === 'fixos' ? 'fa-thumbtack text-danger' : 'fa-shopping-cart text-info'}"></i>
+                            ${gasto.descricao}
+                        </h6>
+                        <small class="text-muted">${tipo === 'fixos' ? 'Gasto Fixo' : 'Gasto Variável'}</small>
+                    </div>
+                    <div class="text-end">
+                        <h5 class="mb-2">R$ ${gasto.valor.toFixed(2)}</h5>
+                        <button class="btn btn-sm btn-outline-primary me-2" onclick="editarGasto(${indice}, '${tipo}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deletarGasto(${indice}, '${tipo}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        return div;
+    }
+
+    function editarGasto(indice, tipo) {
+        const novaDesc = prompt('Nova descrição:');
+        if (!novaDesc) return;
+        const novoValor = prompt('Novo valor:');
+        if (!novoValor) return;
+
+        fetch('/api/editar-gasto', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({indice, tipo, descricao: novaDesc, valor: novoValor})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                carregarGastos();
+                showMessage('Gasto atualizado!');
+            }
+        });
+    }
+
+    function deletarGasto(indice, tipo) {
+        if (!confirm('Tem certeza que deseja deletar este gasto?')) return;
+
+        fetch('/api/deletar-gasto', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({indice, tipo})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                carregarGastos();
+                showMessage('Gasto removido!');
+            }
+        });
+    }
+</script>
+{% endblock %}

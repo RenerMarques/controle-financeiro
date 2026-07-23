@@ -1,0 +1,290 @@
+{% extends "base.html" %}
+
+{% block title %}Relatório{% endblock %}
+
+{% block content %}
+<div class="mb-5">
+    <h1 class="display-5 fw-bold mb-2">
+        <i class="fas fa-file-invoice"></i> Relatório
+    </h1>
+    <p class="text-muted">{{ dados.mes }}</p>
+</div>
+
+<!-- Perfil Info -->
+<div class="row mb-4">
+    <div class="col-lg-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-bottom">
+                <h5 class="mb-0"><i class="fas fa-user-circle"></i> Informações do Perfil</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">Estado Civil</h6>
+                        <p class="h5">
+                            {% if dados.estado_civil == 'Solteiro' %}
+                                <i class="fas fa-user text-primary"></i> Solteiro(a)
+                            {% else %}
+                                <i class="fas fa-heart text-danger"></i> Casado(a)
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted mb-2">Tipo de Divisão</h6>
+                        <p class="h5">
+                            {% if dados.tipo_divisao == 'Igual' %}
+                                <i class="fas fa-equals"></i> Divisão Igual
+                            {% elif dados.tipo_divisao == 'Proporcional' %}
+                                <i class="fas fa-chart-pie"></i> Divisão Proporcional
+                            {% else %}
+                                <i class="fas fa-user"></i> N/A
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cards de Resumo -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <i class="fas fa-wallet fa-2x text-primary mb-3"></i>
+                <h6 class="text-muted">Renda Total</h6>
+                <h3 class="text-primary">R$ {{ "%.2f"|format(dados.renda_total) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <i class="fas fa-shopping-cart fa-2x text-danger mb-3"></i>
+                <h6 class="text-muted">Total Gastos</h6>
+                <h3 class="text-danger">R$ {{ "%.2f"|format(dados.total_gastos) }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <i class="fas fa-piggy-bank fa-2x text-success mb-3"></i>
+                <h6 class="text-muted">Saldo</h6>
+                <h3 class="{% if dados.saldo >= 0 %}text-success{% else %}text-danger{% endif %}">
+                    R$ {{ "%.2f"|format(dados.saldo) }}
+                </h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm text-center">
+            <div class="card-body">
+                <i class="fas fa-percent fa-2x text-warning mb-3"></i>
+                <h6 class="text-muted">% Gasto</h6>
+                <h3 class="text-warning">
+                    {{ "%.1f"|format((dados.total_gastos / dados.renda_total * 100) if dados.renda_total > 0 else 0) }}%
+                </h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detalhes -->
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-bottom">
+                <h5 class="mb-0"><i class="fas fa-thumbtack"></i> Gastos Fixos</h5>
+            </div>
+            <div class="card-body">
+                {% if dados.gastos_fixos %}
+                    {% for g in dados.gastos_fixos %}
+                        <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                            <span>{{ g.descricao }}</span>
+                            <strong>R$ {{ "%.2f"|format(g.valor) }}</strong>
+                        </div>
+                    {% endfor %}
+                    <div class="d-flex justify-content-between pt-3 border-top">
+                        <span class="fw-bold">Subtotal</span>
+                        <strong class="text-danger">R$ {{ "%.2f"|format(dados.total_fixos) }}</strong>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Nenhum gasto fixo cadastrado</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-bottom">
+                <h5 class="mb-0"><i class="fas fa-shopping-cart"></i> Gastos Variáveis</h5>
+            </div>
+            <div class="card-body">
+                {% if dados.gastos_variaveis %}
+                    {% for g in dados.gastos_variaveis %}
+                        <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                            <span>{{ g.descricao }}</span>
+                            <strong>R$ {{ "%.2f"|format(g.valor) }}</strong>
+                        </div>
+                    {% endfor %}
+                    <div class="d-flex justify-content-between pt-3 border-top">
+                        <span class="fw-bold">Subtotal</span>
+                        <strong class="text-info">R$ {{ "%.2f"|format(dados.total_variaveis) }}</strong>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">Nenhum gasto variável cadastrado</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Renda -->
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-bottom">
+                <h5 class="mb-0"><i class="fas fa-users"></i> Renda</h5>
+            </div>
+            <div class="card-body">
+                {% for pessoa in dados.pessoas %}
+                    <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                        <span>
+                            <i class="fas fa-user-circle"></i> {{ pessoa.nome }}
+                        </span>
+                        <strong>R$ {{ "%.2f"|format(pessoa.renda) }}</strong>
+                    </div>
+                {% endfor %}
+                <div class="d-flex justify-content-between pt-3 border-top">
+                    <span class="fw-bold">Total</span>
+                    <strong class="text-success">R$ {{ "%.2f"|format(dados.renda_total) }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-bottom">
+                <h5 class="mb-0"><i class="fas fa-split"></i> Divisão dos Gastos</h5>
+                <small class="text-muted d-block mt-2">
+                    {% if dados.tipo_divisao == 'Igual' %}
+                        <i class="fas fa-equals"></i> Cada pessoa paga 50% dos gastos
+                    {% elif dados.tipo_divisao == 'Proporcional' %}
+                        <i class="fas fa-chart-pie"></i> Cada pessoa paga de acordo com sua renda
+                    {% else %}
+                        <i class="fas fa-user"></i> Você paga todos os gastos
+                    {% endif %}
+                </small>
+            </div>
+            <div class="card-body">
+                {% for nome, valor in dados.divisao.items() %}
+                    <div class="d-flex justify-content-between mb-3 pb-3 border-bottom">
+                        <span>
+                            <i class="fas fa-user-check"></i> {{ nome }}
+                        </span>
+                        <strong class="text-primary">R$ {{ "%.2f"|format(valor) }}</strong>
+                    </div>
+                {% endfor %}
+                <div class="d-flex justify-content-between pt-3 border-top">
+                    <span class="fw-bold">Total a Dividir</span>
+                    <strong class="text-success">R$ {{ "%.2f"|format(dados.total_gastos) }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gráficos -->
+<div class="row mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-bottom">
+                <h5 class="mb-0"><i class="fas fa-chart-pie"></i> Distribuição de Gastos</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-light border-bottom">
+                <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Comparação</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="barChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Botões -->
+<div class="row">
+    <div class="col-12">
+        <a href="/gastos" class="btn btn-primary btn-lg">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+        <a href="/historico" class="btn btn-secondary btn-lg">
+            <i class="fas fa-history"></i> Histórico
+        </a>
+    </div>
+</div>
+
+<script>
+    // Gráfico de Pizza
+    const pieCtx = document.getElementById('pieChart').getContext('2d');
+    new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Gastos Fixos', 'Gastos Variáveis'],
+            datasets: [{
+                data: [{{ dados.total_fixos }}, {{ dados.total_variaveis }}],
+                backgroundColor: ['#c62828', '#0277bd'],
+                borderColor: ['#fff', '#fff'],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Gráfico de Barras
+    const barCtx = document.getElementById('barChart').getContext('2d');
+    new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Renda', 'Gastos', 'Saldo'],
+            datasets: [{
+                label: 'Valores (R$)',
+                data: [{{ dados.renda_total }}, {{ dados.total_gastos }}, {{ dados.saldo }}],
+                backgroundColor: ['#2e7d32', '#c62828', '{% if dados.saldo >= 0 %}#1565c0{% else %}#f57f17{% endif %}'],
+                borderRadius: 8
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
